@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>quests from Rose</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin:0; padding:0; }
+body { font-family: Arial, sans-serif; background: radial-gradient(circle, #ff0000, #120000); color:#fff; text-align:center; min-height:100vh; display:flex; flex-direction:column; justify-content:flex-start; }
+
+.header-text {
+    font-family: 'Great Vibes', cursive;
+    font-size: 120px;
+    color: #ff3333;
+    text-shadow: 0 0 10px #ff0000, 0 0 25px #ff4d4d, 0 0 45px #ff6666;
+    margin-top:2cm;
+}
+
+/* ФОРМА */
+.login-box { width: 320px; padding: 30px; background: #150505; border-radius: 14px; box-shadow: 0 0 35px rgba(255,50,50,0.6); text-align: center; margin: 0 auto; margin-top:2cm; }
+.form-neon { font-size: 32px; margin-bottom: 20px; color: #ff1a1a; letter-spacing: 3px; text-shadow:0 0 5px #ff0000,0 0 15px #ff0000,0 0 30px #ff3333,0 0 50px #ff0000; display:block; }
+
+.input-box { position: relative; margin-bottom: 15px; }
+.input-box input { width: 100%; padding: 12px; background: transparent; border: 1px solid #ff6666; border-radius: 8px; color: #fff; outline: none; }
+.input-box input::placeholder { color:#ff99aa; }
+.toggle-password { position: absolute; right: 10px; top:50%; transform: translateY(-50%); cursor: pointer; color:#ff9999; font-size:16px; }
+
+.mode-btn { background:none; border:none; color:#ff9999; cursor:pointer; margin-bottom:12px; }
+.login-btn { width:100%; height:46px; background:transparent; border:none; border-radius:10px; cursor:pointer; position:relative; overflow:hidden; }
+.login-btn::before { content:""; position:absolute; inset:0; background: conic-gradient(transparent,#ff0000,#ff4d4d,#ff0000,transparent); animation: spin 4s linear infinite; }
+.login-btn::after { content:""; position:absolute; inset:3px; background:#150505; border-radius:7px; }
+.login-btn span { position: relative; z-index: 2; color:#ff4d4d; font-size:16px; letter-spacing:1px; text-shadow: 0 0 10px #ff0000; }
+@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+/* Главная страница */
+.main-content { display:none; width:100%; min-height:100vh; text-align:center; color:#fff; padding-top:2cm; }
+
+/* Кнопки на главной */
+.menu-buttons { display:flex; flex-direction:column; justify-content:space-around; height:auto; max-width:400px; margin:0 auto; gap:20px; }
+.menu-buttons button{ font-size:28px; padding:25px; border-radius:12px; border:none; background:#ff3333; color:#fff; cursor:pointer; transition:0.3s; }
+.menu-buttons button:hover{ box-shadow:0 0 30px #ff4d4d; transform:scale(1.05); }
+
+/* Список квестов */
+.quest-list { display:none; margin-top:30px; text-align:left; max-width:800px; margin-left:auto; margin-right:auto; }
+.quest { background: rgba(255,0,0,0.1); margin:10px 0; padding:15px; border-radius:10px; cursor:pointer; }
+.quest-title { font-style:italic; font-weight:bold; font-size:22px; }
+.quest-details { display:none; margin-top:5px; color:#ffcccc; font-size:16px; }
+.quest:hover { background: rgba(255,0,0,0.3); }
+button.back-btn { margin-top:20px; font-size:20px; padding:10px 20px; border:none; border-radius:10px; background:#ff3333; color:#fff; cursor:pointer; }
+button.back-btn:hover { box-shadow:0 0 20px #ff6666; transform:scale(1.05);}
+</style>
+</head>
+<body>
+
+<div class="header-text">quests from Rose</div>
+
+<form id="loginForm" class="login-box">
+    <div class="form-neon" id="formTitle">LOGIN</div>
+    <div class="input-box"><input type="text" id="username" placeholder="Username" required></div>
+    <div class="input-box">
+        <input type="password" id="password" placeholder="Password" required>
+        <span class="toggle-password" onclick="togglePassword()">👁</span>
+    </div>
+    <button type="submit" class="login-btn"><span id="submitBtn">Войти</span></button>
+    <button type="button" class="mode-btn" id="switchMode">Нет аккаунта? Зарегистрироваться</button>
+</form>
+
+<div class="main-content" id="mainContent">
+    <h2>Добро пожаловать!</h2>
+    <div class="menu-buttons" id="menuButtons">
+        <button id="btnQuests">Наши квесты</button>
+        <button>Записаться на квест</button>
+        <button>Прайс лист</button>
+        <button>Отзывы</button>
+    </div>
+
+    <div class="quest-list" id="questList"></div>
+    <button class="back-btn" id="backButton">Назад</button>
+
+    <br>
+    <button onclick="logout()">Выйти</button>
+</div>
+
+<script>
+// LOGIN/REGISTER
+let loginMode = true;
+const form = document.getElementById('loginForm');
+const formTitle = document.getElementById('formTitle');
+const submitBtn = document.getElementById('submitBtn');
+const switchModeBtn = document.getElementById('switchMode');
+const passwordInput = document.getElementById('password');
+const mainContent = document.getElementById('mainContent');
+const questList = document.getElementById('questList');
+const backButton = document.getElementById('backButton');
+const menuButtons = document.getElementById('menuButtons');
+
+switchModeBtn.onclick = () => {
+    loginMode = !loginMode;
+    formTitle.textContent = loginMode ? "LOGIN" : "REGISTER";
+    submitBtn.textContent = loginMode ? "Войти" : "Зарегистрироваться";
+    switchModeBtn.textContent =
+        loginMode ? "Нет аккаунта? Зарегистрироваться" : "Уже есть аккаунт? Войти";
+};
+
+function togglePassword(){ passwordInput.type = passwordInput.type==="password" ? "text" : "password"; }
+
+form.onsubmit = e => {
+    e.preventDefault();
+    const username = document.getElementById('username').value.trim();
+    const password = passwordInput.value.trim();
+    if(!username || !password){ alert("Введите логин и пароль"); return; }
+    let users = JSON.parse(localStorage.getItem("users")) || [];
+    if(loginMode){
+        const user = users.find(u => u.username===username && u.password===password);
+        if(user){ showMain(); } else { alert("Неверные данные"); }
+    } else {
+        const exists = users.some(u => u.username===username);
+        if(exists){ alert("Пользователь уже существует"); }
+        else { users.push({username,password}); localStorage.setItem("users",JSON.stringify(users)); showMain(); }
+    }
+};
+
+function showMain(){ 
+    form.style.display="none"; 
+    mainContent.style.display="block"; 
+    questList.style.display="none"; 
+    backButton.style.display="none"; 
+    menuButtons.style.display="flex"; // показать все кнопки
+}
+function logout(){ mainContent.style.display="none"; form.style.display="block"; form.reset(); formTitle.textContent="LOGIN"; }
+
+// Квесты
+const rawQuests = [
+"поход в торговый центр 1ч.","поход в торговый центр 2ч. финал","тёмное Рождество 1ч.","тёмное Рождество 2ч.","тёмное Рождество 3ч.","тёмное Рождество 4ч.","тёмное Рождество 5ч.","дом на окраине деревни 1ч.","дом на окраине деревни 2ч. финал","волшебная новенькая 1ч.","волшебная новенькая 2ч. финал","кровавый день рождение","заброшенная больница","лучик надежды","неизвестный номер","конец всего 1ч.","конец всего 2ч.","конец всего 3ч.","конец всего 4ч. финал","чёрные глаза 1ч.","чёрные глаза 2ч. финал","завтра как вчера 1ч.","завтра как вчера 2ч.","завтра как вчера 3ч. финал","призрачный собеседник 1ч.","призрачный собеседник 2ч. финал","класс совершенства 1ч.","класс совершенства 2ч.","класс совершенства 3ч.","класс совершенства 4ч. финал","восковые фигуры не плачут","не такая, как была","без имени 1ч.","без имени 2ч.","без имени 3ч.","обратная сторона зеркала 1ч.","обратная сторона зеркала 2ч.","обратная сторона зеркала 3ч. финал","интернат. правила тишины","мрачный рассвет","поезд в никуда 1ч.","поезд в никуда 2ч.","последняя осень 1ч.","последняя осень 2ч. финал","переиграть нельзя","голос из озера","моя вина 1ч.","судьба тоже может ошибаться 1ч.","поворот не туда 1ч.","психиатрия: зона контроля 1ч.","хранители Рождества 1ч.","хранители Рождества 2ч.","хранители Рождества 3ч.","чёрный Новый год 1ч.","чёрный Новый год 2ч.","частота 103.1 FM 1ч.","эффект бабочки 1ч.","тайны школьной жизни","поход во тьму 1ч.","поход во тьму 2ч. финал","замена","порог тишины","проклятие влюбленных 1ч."
+];
+
+const quests = {};
+rawQuests.forEach(q=>{
+    const name = q.replace(/\d*ч\.|финал/g,"").trim();
+    if(!quests[name]) quests[name] = [];
+    quests[name].push(q);
+});
+
+for(let name in quests){
+    const div = document.createElement('div');
+    div.className='quest';
+    div.innerHTML=`<div class="quest-title">${name.charAt(0).toUpperCase()+name.slice(1)}</div>
+                   <div class="quest-details">${quests[name].join("<br>")}</div>`;
+    div.querySelector('.quest-title').onclick=()=>{
+        const details = div.querySelector('.quest-details');
+        details.style.display = details.style.display==='block'?'none':'block';
+    };
+    questList.appendChild(div);
+}
+
+// Кнопка показать квесты
+document.getElementById('btnQuests').onclick = ()=>{
+    questList.style.display="block";
+    backButton.style.display="inline-block";
+    menuButtons.style.display="none"; // скрыть остальные кнопки
+};
+
+// Кнопка назад
+backButton.onclick = ()=>{
+    questList.style.display="none";
+    backButton.style.display="none";
+    menuButtons.style.display="flex"; // показать кнопки главного меню
+};
+</script>
+
+</body>
+</html>
